@@ -1036,6 +1036,34 @@ func TestAuthAppliesToEveryV1Route(t *testing.T) {
 	}
 }
 
+func TestEventsRejectsStartLedgerWithCursor(t *testing.T) {
+	t.Parallel()
+
+	h := newServer(t, stellartest.NewFake(t))
+
+	var body map[string]string
+	rec := do(t, h, http.MethodGet, "/v1/events/"+stellartest.SACContract+"?start_ledger=1000&cursor=abc", "", &body)
+
+	assert.Equal(t, http.StatusBadRequest, rec.Code)
+	assert.Contains(t, body["error"], "--start-ledger")
+	assert.Contains(t, body["error"], "--cursor")
+}
+
+func TestEventsRejectsStartLedgerOutsideRetention(t *testing.T) {
+	t.Parallel()
+
+	fake := stellartest.NewFake(t)
+	fake.OldestLedger = 1000
+	h := newServer(t, fake)
+
+	var body map[string]string
+	rec := do(t, h, http.MethodGet, "/v1/events/"+stellartest.SACContract+"?start_ledger=500", "", &body)
+
+	assert.Equal(t, http.StatusBadRequest, rec.Code)
+	assert.Contains(t, body["error"], "retention window")
+	assert.Empty(t, fake.EventsRequests)
+}
+
 func TestAPIStaysOpenWhenNoTokenIsConfigured(t *testing.T) {
 	t.Parallel()
 

@@ -315,7 +315,9 @@ func statusForError(err error) int {
 	case errors.Is(err, abi.ErrNoSuchFunction),
 		errors.Is(err, probe.ErrInvalidBatch),
 		errors.Is(err, abi.ErrArgumentCount),
-		errors.Is(err, probe.ErrBaselineMismatch):
+		errors.Is(err, probe.ErrBaselineMismatch),
+		errors.Is(err, probe.ErrEventsOptionsConflict),
+		errors.Is(err, probe.ErrStartLedgerOutOfRetention):
 		return http.StatusBadRequest
 	case strings.Contains(msg, "invalid contract id"),
 		strings.Contains(msg, "argument "),
